@@ -16,12 +16,12 @@
   {
    "id": "com.34306.cornerwheel",
    "name": "右下角轮盘",
-   "version": "0.2.0",
+   "version": "0.3.0",
    "author": "34306",
    "description": "从屏幕右下角向内滑动，弹出应用轮盘，松手后用 MilkyWay 小窗打开所选应用。",
    "section": "多任务",
-   "file": "packages/com.34306.cornerwheel-0.2.0.json",
-   "sha256": "0d0173baf8824b47afa1bac1c2d4e1d5de803579b374021993967e3394442862"
+   "file": "packages/com.34306.cornerwheel-0.3.0.json",
+   "sha256": "5703d246320612ba342749a44ffa8a7a89870471420fb9833ecc60e639fbbb92"
   },
   {
    "id": "com.34306.fbpluslite",
