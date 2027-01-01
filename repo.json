@@ -16,12 +16,12 @@
   {
    "id": "com.34306.cornerwheel",
    "name": "右下角轮盘",
-   "version": "0.4.0",
+   "version": "0.5.0",
    "author": "34306",
-   "description": "从屏幕右下角向内滑动，呼出 Flyme 风格扇形轮盘，松手用 MilkyWay 小窗打开所选应用。",
+   "description": "使用全局显示器手势，从右下角呼出 Flyme 风格扇形轮盘，在桌面和应用内都可使用。",
    "section": "多任务",
-   "file": "packages/com.34306.cornerwheel-0.4.0.json",
-   "sha256": "b7306a1c10fab2284fecc83ad4b3b265d1ee98dacb65f1c0444db80c6809c8bd"
+   "file": "packages/com.34306.cornerwheel-0.5.0.json",
+   "sha256": "6cc53ec47aca3078eb93c1a5cfbcc92e526836be8f36f271b88abd5ec6a9cdd5"
   },
   {
    "id": "com.34306.fbpluslite",
