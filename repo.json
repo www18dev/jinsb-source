@@ -15,13 +15,13 @@
   },
   {
    "id": "com.34306.cornerwheel",
-   "name": "Corner Wheel",
-   "version": "0.1.0",
+   "name": "右下角轮盘",
+   "version": "0.2.0",
    "author": "34306",
-   "description": "Swipe inward from the bottom-right corner to open an app in a MilkyWay floating window.",
-   "section": "Multitasking",
-   "file": "packages/com.34306.cornerwheel-0.1.0.json",
-   "sha256": "c5d9af11a8f72871d3a6b6b9a3a71fa965eb009a7f4f3953433927aa6053cd6a"
+   "description": "从屏幕右下角向内滑动，弹出应用轮盘，松手后用 MilkyWay 小窗打开所选应用。",
+   "section": "多任务",
+   "file": "packages/com.34306.cornerwheel-0.2.0.json",
+   "sha256": "0d0173baf8824b47afa1bac1c2d4e1d5de803579b374021993967e3394442862"
   },
   {
    "id": "com.34306.fbpluslite",

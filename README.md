@@ -1,6 +1,6 @@
 # jinsb source
 
-jinsb tweak source, including Corner Wheel.
+jinsb tweak source, including 右下角轮盘 (Corner Wheel).
 
 Add this Pages URL in jinsb → Sources:
 
