@@ -1,6 +1,6 @@
 # jinsb source
 
-jinsb tweak source, including 右下角轮盘 (Corner Wheel).
+jinsb tweak source, including Flyme 小窗.
 
 Add this Pages URL in jinsb → Sources:
 
