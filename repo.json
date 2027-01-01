@@ -16,12 +16,12 @@
   {
    "id": "com.34306.cornerwheel",
    "name": "Flyme 小窗",
-   "version": "0.6.0",
+   "version": "0.7.0",
    "author": "34306",
-   "description": "全局屏幕边缘手势呼出 Flyme 风格弧形应用快捷区，松手交给 MilkyWay Reborn 建立真实小窗。",
+   "description": "按 FlymeFreeform 可见实现重做：左右角落全局手势、六项外弧与五项内弧、更多应用面板；小窗启动交由 MilkyWay 原生流程。",
    "section": "多任务",
-   "file": "packages/com.34306.cornerwheel-0.6.0.json",
-   "sha256": "98dfdfad79688cfd5e0d6a644ede27b78ecad308e86d6f3fb06543f3cab1cf15"
+   "file": "packages/com.34306.cornerwheel-0.7.0.json",
+   "sha256": "170415c35d8c510793fd0d92c153a5e282112efb353f3c9cdc087ae1c4093add"
   },
   {
    "id": "com.34306.fbpluslite",
