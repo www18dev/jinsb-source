@@ -1,0 +1,47 @@
+{
+ "id": "com.34306.fbpluslite",
+ "name": "Facebook Plus Lite",
+ "version": "1.1",
+ "author": "34306, after Facebook Plus by S. SHAJON (GPL-3.0)",
+ "description": "An example of a tweak for an app: watch stories without being seen, no jump to the next story, no ads in the feed, Reels, stories and videos, no shop and Messenger cards, tabs you do not use hidden.",
+ "section": "Apps",
+ "app": "com.facebook.Facebook",
+ "prefs": [
+  {
+   "key": "anonymous",
+   "title": "Watch stories anonymously",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "stay",
+   "title": "Stay on a story when it ends",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "noads",
+   "title": "No ads in posts, Reels, stories and videos",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "nocards",
+   "title": "No shop and Messenger cards on posts and reels",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "hidden",
+   "title": "Tabs to hide (names, separated by commas)",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "n1",
+   "title": "For example: Reels, Groups. The names are those under the icons, in the language of the app.",
+   "kind": "note"
+  }
+ ],
+ "script": "// Facebook Plus Lite - an example of a tweak that runs in an app (\"app\" in package.json).\n// The places it hooks are the ones Facebook Plus found (https://github.com/shajon-dev/Facebook-Plus, S. SHAJON, GPL-3.0).\n\n// Methods that only have to do nothing, or to say yes or no: always(class, selector, 0 or 1). Works on every thread.\nconst groups = {\n  anonymous: [\n    [\"FBSnacksBucketsSeenStateManager\", \"_markThreadAsSeen:bucket:session:shouldMarkThreadSeenStateUpdates:skipSeenMutationForLastUnseenThread:\", 0],\n    [\"FBSnacksUnifiedSeenStateMutator\", \"markUnifiedThreadsAsSeenForBucket:bucket:idempotenceToken:\", 0],\n    [\"FBSnacksUnifiedSeenStateMutator\", \"markUnifiedThreadsAsSeenForViewerSession:idempotenceToken:bucketToStoryCardIdFilters:\", 0]],\n  stay: [[\"FBSnacksBucketViewController\", \"mediaViewDidPlayToEnd:\", 0]],\n  noads: [\n    // the feed and Reels ask for more ads on their own: not asked, and not taken in\n    [\"FBFeedAsyncAdsController\", \"_shouldSendAsyncAdsQuery\", 0],\n    [\"FBSurfaceAsyncAdsController\", \"didReceiveModels:isCursorReturned:endCursor:hasNextPage:requestType:loadID:adRequestReason:currentResponsePositionRange:\", 0],\n    // stories\n    [\"FBSnacksAdsPaginatingFetcher\", \"startFetch:organicConsumption:\", 0],\n    [\"FBSnacksAdsPaginatingFetcher\", \"fetchAdsForStoryWithRequestPayload:\", 0],\n    [\"FBSnacksAdsPaginatingFetcher\", \"fetchAdsForStoryWithRequestPayloadAsync:\", 0],\n    // between and inside the videos of the Watch feed\n    [\"FBVideoFeedAdsPool\", \"queryControllerDidReceiveAdItems:queryReason:contextualAdsData:\", 0],\n    [\"FBInstreamAdController\", \"startTrackingIfNeeded\", 0],\n    [\"FBInstreamAdController\", \"shouldShowAdPod\", 0]],\n  // cards that sell something on ordinary posts and reels (\"+\" = class method)\n  nocards: [\n    [\"+FBFeedStoryMessengerCTARenderingComponent\", \"newWithAttachment:options:toolbox:\", 0],\n    [\"+FBFeedStoryAlbumMessageCTARenderingComponent\", \"newWithAttachment:options:toolbox:\", 0],\n    [\"+FBCommentMessageInfoAttachmentComponent\", \"canRenderAttachment:\", 0],\n    [\"FBCommentStreamRootComponentModel\", \"stickyFooterController\", 0],\n    [\"FBCommentStreamRootComponentModel\", \"stickyFooterStory\", 0],\n    [\"+FBShortsAffiliateLinkAttachmentEligibilityHelper\", \"isAffiliateCTARenderingWithSocketFragment:toolbox:playerOrigin:\", 0],\n    [\"+FBShortsAffiliateLinkAttachmentEligibilityHelper\", \"isRecPillRenderingWithSocketFragment:awareness:toolbox:\", 0],\n    [\"+FBShortsAffiliateLinkAttachmentEligibilityHelper\", \"isShopNowOnPauseEnabledWithToolbox:\", 0],\n    [\"+FBShortsAffiliateLinkAttachmentEligibilityHelper\", \"isProductTagOnPauseEnabledWithToolbox:\", 0],\n    [\"FBVideoFeedShoppableVideoCustomization\", \"shouldHideShoppableVideoCTA\", 1],\n    [\"FBShortsOverlayLegacyMetadataPropsValues\", \"shouldHideShoppableCTAForLongPressFeedback\", 1]],\n};\nconst switches = {};\nfor (const key in groups) switches[key] = groups[key].map(([c, sel, value]) => always(c, sel, value));\n\n// A method that needs a decision: hook(). It runs when the app calls the method on its main thread.\nconst nameOf = item => { try { return String(item.displayName()); } catch (e) { return \"\"; } };\nhook(\"FBTabBarViewController\", \"setMenuItems:\", (self, orig, items) => {\n  const hidden = String(pref(\"hidden\") || \"\").toLowerCase().split(\",\").map(s => s.trim()).filter(s => s);\n  log(\"tabs: \" + items.map(nameOf).join(\", \"));\n  const kept = items.filter(i => !hidden.includes(nameOf(i).toLowerCase()));\n  orig(kept.length ? kept : items);\n});\n\n// Lists that carry ads among the posts: filter(class, selector, number of the argument, condition for what stays).\n// Facebook builds them on its background threads, where hook() is not called; a filter works there too. A condition\n// that asks an object for something it does not have ends the app, so the kind of object is checked first.\nconst story = path => `(NOT (${path}.description BEGINSWITH \"<FBMemStory:\") OR ${path}.sponsoredData == nil)`;\nconst post = `NOT (SELF.description BEGINSWITH \"<FBMemNewsFeedEdge:\") OR (SELF.category != \"SPONSORED\" AND ${story(\"SELF.node\")})`;\nconst feed = [\"FBNewsFeedPaginableListContentSectionComponentController\", \"shouldUpdateUIWithEdges:preRenders:loadID:didBootstrap:shouldAnimateInsertion:\"];\nconst reels = \"initWithWrappedModels:status:hasPrevious:hasNext:fetchHeadBlock:fetchTailBlock:prefetchWithTriggerBlock:fetchHeadWithTriggerBlock:fetchTailWithTriggerBlock:enterViewPortBlock:exitViewPortBlock:headLoadingState:tailLoadingState:paginationKey:loadID:loadUUID:ttrcQueryContext:emitterID:vendDate:productContext:uiUpdateType:insertNewEdgeBlock:insertNewEdgesBlock:removeEdgesBlock:updateEdgesBlock:updateQueryBuilderFactoryBlock:reRankEdgesBlock:clearUIBlock:session:\";\nswitches.noads.push(\n  filter(feed[0], feed[1], 0, post), filter(feed[0], feed[1], 1, post),\n  filter(\"FBSurfaceCSRPaginableList\", reels, 0, story(\"SELF.model.node\")));\n\n// The bar was built before the tweak came in: Facebook is asked to build it again. Also after a change of the settings.\nfunction apply() {\n  for (const key in switches) for (const turn of switches[key]) turn(!!pref(key));\n  for (const bar of views(\"FBFloatingTabBar\")) { const owner = bar.delegate(); if (owner) owner.appSectionManagerDidUpdateEnabledTabs_(null); }\n}\napply();\nonPrefs(apply);\n"
+}

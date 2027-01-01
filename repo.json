@@ -1,0 +1,94 @@
+{
+ "name": "jinsb",
+ "description": "Tweaks that come with the app.",
+ "packages": [
+  {
+   "id": "com.34306.cleardock",
+   "name": "ClearDock",
+   "version": "1.0",
+   "author": "34306",
+   "description": "Removes the glass behind the floating dock (iPhone Duo, iPad), so the icons stand on the wallpaper.",
+   "section": "Dock",
+   "file": "packages/com.34306.cleardock-1.0.json",
+   "sha256": "ef4fb1bab0fc7f9fdd0ba301177c7f56fbb8814021b0f9eed0bb8ac6822cb03d",
+   "icon": "icons/com.34306.cleardock.png"
+  },
+  {
+   "id": "com.34306.cornerwheel",
+   "name": "Corner Wheel",
+   "version": "0.1.0",
+   "author": "34306",
+   "description": "Swipe inward from the bottom-right corner to open an app in a MilkyWay floating window.",
+   "section": "Multitasking",
+   "file": "packages/com.34306.cornerwheel-0.1.0.json",
+   "sha256": "c5d9af11a8f72871d3a6b6b9a3a71fa965eb009a7f4f3953433927aa6053cd6a"
+  },
+  {
+   "id": "com.34306.fbpluslite",
+   "name": "Facebook Plus Lite",
+   "version": "1.1",
+   "author": "34306, after Facebook Plus by S. SHAJON (GPL-3.0)",
+   "description": "An example of a tweak for an app: watch stories without being seen, no jump to the next story, no ads in the feed, Reels, stories and videos, no shop and Messenger cards, tabs you do not use hidden.",
+   "section": "Apps",
+   "app": "com.facebook.Facebook",
+   "file": "packages/com.34306.fbpluslite-1.1.json",
+   "sha256": "bcfa73c2ff74cc431a2f57d47ffe1287632c0eaea3b286d0993e7991170bb580"
+  },
+  {
+   "id": "com.34306.labelfade",
+   "name": "LabelFade",
+   "version": "1.0",
+   "author": "34306",
+   "description": "Fades the names under the home screen icons, down to hidden.",
+   "section": "Home Screen",
+   "file": "packages/com.34306.labelfade-1.0.json",
+   "sha256": "0484bbcdd3316ad331b6ab27a3b54e27159dd4b8584e7d8c04749252d0ce0fef",
+   "icon": "icons/com.34306.labelfade.png"
+  },
+  {
+   "id": "com.34306.nopagedots",
+   "name": "NoPageDots",
+   "version": "1.0",
+   "author": "34306",
+   "description": "Hides the page dots of the home screen.",
+   "section": "Home Screen",
+   "file": "packages/com.34306.nopagedots-1.0.json",
+   "sha256": "5dfa94902137ec46532fef7896af092316ed56e10a2e843054d1312bf4a4feec",
+   "icon": "icons/com.34306.nopagedots.png"
+  },
+  {
+   "id": "com.34306.tiktoklite",
+   "name": "TikTok Lite",
+   "version": "1.0",
+   "author": "34306",
+   "description": "No ads in the For You feed.",
+   "section": "Apps",
+   "app": "com.ss.iphone.ugc.Ame",
+   "file": "packages/com.34306.tiktoklite-1.0.json",
+   "sha256": "032e53bf24e0dd838773a24107c0afcb4989abb1ad68aaf9329e4caa6a944541"
+  },
+  {
+   "id": "com.34306.xlite",
+   "name": "X Lite",
+   "version": "1.0",
+   "author": "34306, after NeoFreeBird (GPL-3.0)",
+   "description": "No promoted posts in the timelines, search and replies.",
+   "section": "Apps",
+   "app": "com.atebits.Tweetie2",
+   "file": "packages/com.34306.xlite-1.0.json",
+   "sha256": "a1c2b7ac436be3521291af7b89ab9e1922c2cdbe55649f6a1295f2518b3d5f9d"
+  },
+  {
+   "id": "com.34306.youtubelite",
+   "name": "YouTube Lite",
+   "version": "1.0",
+   "author": "34306, after YouTube-X by PoomSmart and YouMod by Tonwalter888",
+   "description": "No ads before and inside videos, none in the feed and in search, playback in the background.",
+   "section": "Apps",
+   "app": "com.google.ios.youtube",
+   "file": "packages/com.34306.youtubelite-1.0.json",
+   "sha256": "c9952e52ad39d2b3ca0c661737b5b737f4b43702c89a7accf4fede5ee3776e55"
+  }
+ ],
+ "icon": "icon.png"
+}
