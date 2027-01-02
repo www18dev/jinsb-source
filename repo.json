@@ -16,12 +16,12 @@
   {
    "id": "com.34306.cornerwheel",
    "name": "Flyme 小窗实验版",
-   "version": "0.9.0",
+   "version": "0.9.1",
    "author": "34306",
-   "description": "实验性修正：弧形避让 iPhone 角落安全区；MilkyWay 建窗前等待 scene layer；可选隐藏桌面式控制条并收紧初始窗尺寸。",
+   "description": "实验性修正：圆角安全弧、MilkyWay layer gate（空 layer 不建窗）、可回退的小窗尺寸/标题条实验。",
    "section": "多任务",
-   "file": "packages/com.34306.cornerwheel-0.9.0.json",
-   "sha256": "e75d300a2b51090070cc2bd81ea33cfef9e2027dbfc471418df60fe2acf0d945"
+   "file": "packages/com.34306.cornerwheel-0.9.1.json",
+   "sha256": "f2455389ac3550b9f04b286971b1718a5989930959a051a21839663db6d60e18"
   },
   {
    "id": "com.34306.fbpluslite",
