@@ -16,12 +16,12 @@
   {
    "id": "com.34306.cornerwheel",
    "name": "Flyme 小窗实验版",
-   "version": "0.9.1",
+   "version": "1.0.0",
    "author": "34306",
-   "description": "实验性修正：圆角安全弧、MilkyWay layer gate（空 layer 不建窗）、可回退的小窗尺寸/标题条实验。",
+   "description": "相机控制键上下滑选择两个固定应用；同时保留角落弧形实验入口。",
    "section": "多任务",
-   "file": "packages/com.34306.cornerwheel-0.9.1.json",
-   "sha256": "f2455389ac3550b9f04b286971b1718a5989930959a051a21839663db6d60e18"
+   "file": "packages/com.34306.cornerwheel-1.0.0.json",
+   "sha256": "8e194ad066a33271514ebb39f067ccc614e64b97360cccea89df38d00d497775"
   },
   {
    "id": "com.34306.fbpluslite",
