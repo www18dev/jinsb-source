@@ -16,12 +16,12 @@
   {
    "id": "com.34306.cornerwheel",
    "name": "Flyme 小窗实验版",
-   "version": "1.1.1",
+   "version": "1.2.0",
    "author": "34306",
-   "description": "相机键诊断版：只记录候选硬件事件，不改变按钮原功能；未发现连续触摸轨迹前不做上/下滑启动。",
+   "description": "安全诊断构建：完全移除右下角全局手势和应用启动，只被动记录候选硬件按钮事件。",
    "section": "多任务",
-   "file": "packages/com.34306.cornerwheel-1.1.1.json",
-   "sha256": "cdcb952770c138b1136723c10961c3a93a2298e2bd2af9fe325a4057690e0bc6"
+   "file": "packages/com.34306.cornerwheel-1.2.0.json",
+   "sha256": "f2766307282773aed8a60b38ee39b5c06a9fe29dfb5ee779d9f546618dff8d8d"
   },
   {
    "id": "com.34306.fbpluslite",
