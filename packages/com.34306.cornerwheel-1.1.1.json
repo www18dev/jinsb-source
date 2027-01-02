@@ -1,0 +1,102 @@
+{
+ "id": "com.34306.cornerwheel",
+ "name": "Flyme 小窗实验版",
+ "version": "1.1.1",
+ "author": "34306",
+ "description": "相机键诊断版：只记录候选硬件事件，不改变按钮原功能；未发现连续触摸轨迹前不做上/下滑启动。",
+ "section": "多任务",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "启用小窗交互与相机键诊断",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "upApp",
+   "title": "向上滑目标应用 Bundle ID（仅预配置）",
+   "kind": "text",
+   "default": "com.apple.calculator"
+  },
+  {
+   "key": "downApp",
+   "title": "向下滑目标应用 Bundle ID（仅预配置）",
+   "kind": "text",
+   "default": "com.apple.mobilesafari"
+  },
+  {
+   "key": "swipeThreshold",
+   "title": "滑动距离阈值（待轨迹接口确认）",
+   "kind": "slider",
+   "default": 48,
+   "min": 20,
+   "max": 120,
+   "step": 4
+  },
+  {
+   "key": "showGuide",
+   "title": "显示使用引导",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "side",
+   "title": "角落弧形备用入口",
+   "kind": "choice",
+   "default": "右下角",
+   "options": [
+    "右下角",
+    "左下角"
+   ]
+  },
+  {
+   "key": "radius",
+   "title": "备用入口角落范围",
+   "kind": "slider",
+   "default": 78,
+   "min": 50,
+   "max": 140,
+   "step": 2
+  },
+  {
+   "key": "haptic",
+   "title": "选中应用时震动",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "windowStyle",
+   "title": "窗口外观实验",
+   "kind": "choice",
+   "default": "原始 MilkyWay",
+   "options": [
+    "原始 MilkyWay",
+    "Flyme 外观实验"
+   ]
+  },
+  {
+   "key": "windowScale",
+   "title": "窗口宽度（屏幕比例）",
+   "kind": "slider",
+   "default": 48,
+   "min": 28,
+   "max": 50,
+   "step": 2
+  },
+  {
+   "key": "bundleIDs",
+   "title": "备用弧形快捷应用 ID（逗号分隔）",
+   "kind": "text",
+   "default": "com.apple.mobilesafari,com.apple.calculator,com.apple.MobileSMS,com.apple.mobiletimer"
+  },
+  {
+   "kind": "note",
+   "title": "相机键诊断是被动的：正常按键行为保留。轻触及连续滑动若有候选 SpringBoard selector，会写 CAMERA_EVENT 日志；若日志没有这些行，当前候选入口不适用。"
+  },
+  {
+   "kind": "note",
+   "title": "Apple AVCaptureEventInteraction 只报告 began/ended/cancelled 阶段，不给滑动坐标；因此本版本尚未启用相机键上下滑启动，避免误拦截或误启动。请在日志页轻触/滑动/松开后导出包含 Flyme小窗1.1 和 CAMERA_EVENT 的短日志。"
+  }
+ ],
+ "script": "// Flyme 小窗 0.7：对照 FlymeFreeform 当前实现的几何/交互规则实现纯 SwiftBoard UI 兼容插件。\n// 系统边缘输入由 _UISystemGestureManager 捕获；桌面外 App 是否放行仍由 SpringBoard 决定。\nconst ui=cls('UIColor'),white=ui.whiteColor(),black=a=>ui.colorWithWhite_alpha_(0,a),blue=ui.systemBlueColor(),app=cls('UIApplication').sharedApplication(),screen=cls('UIScreen').mainScreen();\nconst say=s=>log('Flyme小窗0.8:'+s),V=(f)=>cls('UIView').alloc().initWithFrame_(f),label=(host,f,t,size,c=white)=>{const x=cls('UILabel').alloc().initWithFrame_(f);x.setText_(t);x.setTextAlignment_(1);x.setFont_(cls('UIFont').systemFontOfSize_weight_(size,.25));x.setTextColor_(c);x.setUserInteractionEnabled_(false);host.addSubview_(x);return x};\nlet W=0,H=0,arcCx=0,arcCy=0,scene=null,target=null,pan=null,win=null,base=null,mode='',entries=[],chosen=-1,actions=[],pins=[],recent=[],edit=false,tab=0,page=0,cat=null,seq=0,ever=true,cornerR=0,insetBottom=0,insetSide=0,gateInstalled=false,cameraInstalled=false;const dragFrames=new Map(),styledWindows=new Set();\nconst on=()=>ever&&!!pref('enabled'),left=()=>String(pref('side')||'右下角').startsWith('左'),radius=()=>Math.max(50,Math.min(140,Number(pref('radius'))||78));\nconst clean=()=>[...new Set(String(pref('bundleIDs')||'').split(/[,，\\s]+/).filter(x=>/^[\\w-]+(\\.[\\w-]+)+$/.test(x)))].slice(0,11);\nfunction bounds(){const b=screen.fixedCoordinateSpace().bounds();W=b[2];H=b[3];try{const appScene=app.windowSceneManager().activeDisplayWindowScene();const ws=appScene&&appScene.screen();if(ws&&ws.safeAreaInsets){const q=ws.safeAreaInsets();insetBottom=Number(q[2])||0;insetSide=Number(q[1])||0}}catch(e){};const short=Math.min(W,H);cornerR=Math.max(18,Math.min(46,short*.047));if(!insetBottom)insetBottom=Math.max(12,short*.035)}\nfunction isUnlocked(){try{return !cls('SBLockScreenManager').sharedInstance().isUILocked()}catch(e){return true}}\nfunction close(){seq++;mode='';entries=[];actions=[];chosen=-1;if(win)win.setHidden_(true);win=base=null}\nfunction frame(kind){seq++;mode=kind;entries=[];actions=[];if(win)win.setHidden_(true);win=cls('UIWindow').alloc().initWithWindowScene_(scene);win.setWindowLevel_(1105);win.setFrame_([0,0,W,H]);win.setUserInteractionEnabled_(kind==='more');win.setBackgroundColor_(ui.clearColor());base=V([0,0,W,H]);base.setBackgroundColor_(black(kind==='more'?.52:.1));win.addSubview_(base);win.setHidden_(false)}\nconst cacheName=new Map(),cacheIcon=new Map();\nfunction name(id){if(!cacheName.has(id)){let n=id;try{n=cls('SBApplicationController').sharedInstance().applicationWithBundleIdentifier_(id).displayName()||id}catch(e){}cacheName.set(id,n)}return cacheName.get(id)}\nfunction image(id){if(!cacheIcon.has(id)){let x=null;try{x=cls('UIImage').call('_applicationIconImageForBundleIdentifier:format:',id,2)}catch(e){}cacheIcon.set(id,x)}return cacheIcon.get(id)}\nfunction circle(host,x,y,d,id,more=false){const z=V([x-d/2,y-d/2,d,d]);z.setBackgroundColor_(more?blue:ui.colorWithWhite_alpha_(1,.08));z.layer().setCornerRadius_(d/2);z.setClipsToBounds_(true);z.setUserInteractionEnabled_(false);host.addSubview_(z);if(more){label(z,[0,0,d,d],'•••',d*.38);return z}const im=image(id);if(im){const iv=cls('UIImageView').alloc().initWithFrame_([0,0,d,d]);iv.setImage_(im);iv.setContentMode_(2);z.addSubview_(iv)}else label(z,[0,0,d,d],name(id).slice(0,1),d*.43);return z}\nfunction geometry(n,r,available){const guard=Math.asin(Math.min(.28,cornerR/Math.max(r,1)));const inset=Math.max(Math.PI/60,guard);const sweep=Math.max(Math.PI/3,Math.PI/2-2*inset);const step=sweep/Math.max(1,n-1);return Array.from({length:n},(_,i)=>{const a=n===1?sweep/2:inset+i*step;return [r*Math.sin(a),r*Math.cos(a)]})}\nfunction buildArc(){frame('arc');const fav=clean(),out=fav.slice(0,6),inn=fav.slice(6,11),R=Math.min(.605*Math.min(W,H),242*W/Math.max(400,W/3)),d=Math.min(44*W/400,R*.19);const cx=left()?Math.max(insetSide,cornerR):W-Math.max(insetSide,cornerR),cy=H-Math.max(insetBottom,cornerR);arcCx=cx;arcCy=cy;\n function row(list,r,isMore){const g=geometry(list.length,r);list.forEach((id,i)=>{const dx=g[i][0],x=left()?cx+dx:cx-dx,y=cy-g[i][1],more=isMore&&i===0,v=circle(base,x,y,d,id,more);entries.push({x,y,d,view:v,id:more?null:id,more})})}\n row([null].concat(out),R,true);if(inn.length)row(inn,R-d*1.35,false);animate(()=>entries.forEach(e=>e.view.setCenter_([arcCx,arcCy])));say(`展开：外弧${out.length}项+更多，内弧${inn.length}项`)}\nfunction animate(fn){const U=cls('UIView');U.beginAnimations_context_(null,null);try{U.setAnimationDuration_(.19);fn()}finally{U.commitAnimations()}}\nfunction selectAt(p){let i=-1,dist=Infinity;entries.forEach((e,k)=>{const q=Math.hypot(e.x-p[0],e.y-p[1]);if(q<Math.min(radius()*3,Math.max(e.d*1.35,36))&&q<dist){dist=q;i=k}});if(i===chosen)return;chosen=i;entries.forEach((e,k)=>{e.view.layer().setBorderWidth_(k===i?3:0);e.view.layer().setBorderColor_(white.CGColor())});if(i>=0&&pref('haptic'))try{cls('UISelectionFeedbackGenerator').alloc().init().selectionChanged()}catch(e){}}\nfunction installed(){if(!cat){const m=new Map();try{for(const x of cls('LSApplicationWorkspace').defaultWorkspace().allInstalledApplications()){if(!['User','System'].includes(x.applicationType()))continue;const id=x.bundleIdentifier();if(id&&id!=='com.apple.springboard')m.set(id,x.localizedName()||name(id))}}catch(e){say('目录不可读:'+e)}cat=[...m.keys()].sort((a,b)=>String(m.get(a)).localeCompare(String(m.get(b)),'zh'))}return cat}\nfunction button(host,f,t,fn,sel=false){const b=cls('UIButton').buttonWithType_(0);b.setFrame_(f);const k=actions.push(fn);b.setTag_(k);b.addTarget_action_forControlEvents_(target,'fwTap:',64);host.addSubview_(b);if(sel){b.setBackgroundColor_(blue);b.layer().setCornerRadius_(15)}if(t)label(b,[0,0,f[2],f[3]],t,14);return b}\nfunction more(){frame('more');const safe=cornerR+12,w=Math.min(W-2*safe,430),h=Math.min(H-120,650),x=(W-w)/2,y=(H-h)/2,card=V([x,y,w,h]);card.setBackgroundColor_(ui.colorWithWhite_alpha_(.075,.99));card.layer().setCornerRadius_(24);card.setClipsToBounds_(true);base.addSubview_(card);const top=edit?'管理常用应用':'更多应用';label(card,[18,14,w-110,36],top,20);button(card,[w-85,12,72,38],edit?'完成':'管理',()=>{edit=!edit;more()});label(card,[18,58,w-36,24],edit?'点选增删 · 最多 11 个（外弧 6、内弧 5）':'已添加',12,ui.colorWithWhite_alpha_(1,.55));\n const cellW=w/4,cellH=80;function grid(list,start){list.forEach((id,i)=>{const col=i%4,row=Math.floor(i/4),f=[col*cellW,start+row*cellH,cellW,cellH];button(card,f,'',()=>choose(id));circle(card,f[0]+cellW/2,f[1]+27,42,id);label(card,[f[0]+2,f[1]+51,cellW-4,22],(edit&&pins.includes(id)?'✓ ':'')+name(id),11)})}\n grid(clean().slice(0,6),88);const sy=250;['应用','最近','功能'].forEach((s,i)=>button(card,[i*w/3,sy,w/3,34],s,()=>{tab=i;page=0;more()},tab===i));const list=tab===1?recent:tab===0?installed():[];if(tab<2){const chunk=list.slice(page*12,page*12+12);grid(chunk,sy+42);const n=Math.max(1,Math.ceil(list.length/12));button(card,[10,h-48,76,38],'‹ 上页',()=>{page=(page+n-1)%n;more()});label(card,[w/2-42,h-48,84,38],`${page+1}/${n}`,13,ui.colorWithWhite_alpha_(1,.6));button(card,[w-86,h-48,76,38],'下页 ›',()=>{page=(page+1)%n;more()})}else{button(card,[18,sy+48,w-36,42],'交换两个小窗位置（实验）',swap,true)}}\nfunction choose(id){if(edit){pins=clean();if(pins.includes(id))pins=pins.filter(x=>x!==id);else if(pins.length<11)pins.push(id);else return;setPref('bundleIDs',pins.join(','));cat=null;more();return}if(!id){tab=0;page=0;edit=false;more();return}launch(id)}\nconst pendingLaunch=new Set(),passLaunch=new Set();\nfunction installMilkyWayGate(){const type='com.milkyway.reborn.openwindow',providerName='+SBHIconViewApplicationShortcutsContextMenuProvider',selector='activateShortcut:withBundleIdentifier:forIconView:';const ok=hook(providerName,selector,(self,orig,item,bundle,icon)=>{try{const id=String(bundle||item.bundleIdentifierToLaunch()||'');if(!id||String(item.type()||'')!==type)return orig(item,bundle,icon);if(passLaunch.has(id)){passLaunch.delete(id);return orig(item,bundle,icon)}if(pendingLaunch.has(id))return;pendingLaunch.add(id);say('等应用 scene layer：'+id);const sb=cls('SpringBoard').sharedApplication();if(sb&&sb.respondsToSelector_('launchApplicationWithIdentifier:suspended:'))sb.launchApplicationWithIdentifier_suspended_(id,false);let tries=0;const poll=()=>{if(!pendingLaunch.has(id))return;let count=0,scene=null;try{scene=cls('MWSceneHelper').getFBScene_(id);const lm=scene&&scene.layerManager();count=lm&&lm.layers()?Number(lm.layers().length):0}catch(e){}if(count>0){pendingLaunch.delete(id);passLaunch.add(id);after(0,()=>{try{cls('SBHIconViewApplicationShortcutsContextMenuProvider').call(selector,item,id,icon);let wait=0;const stylePoll=()=>{const a=views('MWWindowView').find(v=>String(v.bundleIdentifier()||'')===id);if(a){styleWindow(a,id);return}if(++wait<20)after(.12,stylePoll)};after(.12,stylePoll)}catch(e){passLaunch.delete(id);say('scene 就绪但无法派发：'+e)}});return}if(++tries<24){after(.15,poll);return}pendingLaunch.delete(id);say('取消空 scene 小窗：'+id+' layer='+count)};after(.15,poll)}catch(e){pendingLaunch.delete(String(bundle||''));say('layer gate 异常：'+e)}});say(ok?'已安装 MilkyWay layer gate':'无法 hook MilkyWay shortcut provider')}\nfunction launch(id){close();if(!isUnlocked())return;recent=[id,...recent.filter(x=>x!==id)].slice(0,24);const C=cls('SBApplicationController'),a=C.sharedInstance().applicationWithBundleIdentifier_(id);if(!a)return say('SpringBoard 不认识应用 '+id);const MW=cls('MWPassthroughWindow');if(MW&&MW.isWindowed_(id))return say('该应用已在小窗中：'+name(id));try{const S=cls('SBSApplicationShortcutItem'),item=S.alloc().init();item.setType_('com.milkyway.reborn.openwindow');item.setBundleIdentifierToLaunch_(id);item.setLocalizedTitle_('Open in Window');const P=cls('SBHIconViewApplicationShortcutsContextMenuProvider');if(!P||!P.respondsToSelector_('+activateShortcut:withBundleIdentifier:forIconView:'))return say('未找到 MilkyWay shortcut provider');P.call('activateShortcut:withBundleIdentifier:forIconView:',item,id,null);say('已交给 layer gate：'+name(id))}catch(e){say('小窗请求异常：'+e)}}\nfunction styleWindow(v,id){try{if(!String(pref('windowStyle')||'').startsWith('Flyme'))return;const marker=String(v.bundleIdentifier()||id)+'@'+String(v);if(styledWindows.has(marker))return;styledWindows.add(marker);const scr=scene.screen().bounds(),w=Math.max(170,Math.min(scr[2]*Number(pref('windowScale')||48)/100,scr[2]*.5)),h=Math.min(scr[3]*.52,Math.max(240,w*1.95)),x=scr[2]-w-8,y=Math.max(36,scr[3]*.10);animate(()=>v.setFrame_([x,y,w,h]));const bar=v.titleBar(),closeBtn=v.closeButton(),minBtn=v.minButton(),maxBtn=v.maxButton(),sizeBtn=v.sizeChanger();for(const b of [maxBtn,sizeBtn])if(b){b.setHidden_(true);b.setUserInteractionEnabled_(false)}if(closeBtn){closeBtn.setFrame_([w-28,2,24,20]);closeBtn.setBackgroundColor_(ui.clearColor());closeBtn.setTitle_forState_('×',0);closeBtn.setTitleColor_forState_(white,0)}if(minBtn){minBtn.setFrame_([w-54,2,24,20]);minBtn.setBackgroundColor_(ui.clearColor());minBtn.setTitle_forState_('−',0);minBtn.setTitleColor_forState_(white,0)}if(bar){bar.setBackgroundColor_(ui.colorWithWhite_alpha_(.08,.88));bar.setUserInteractionEnabled_(true);bar.layer().setCornerRadius_(Math.min(14,w*.08));const g=cls('UIPanGestureRecognizer').alloc().initWithTarget_action_(target,'fwWindowPan:');g.setMaximumNumberOfTouches_(1);bar.addGestureRecognizer_(g)}say('Flyme 外观实验已套用（仍由 MWWindowView 承载）')}catch(e){say('窗口外观实验失败：'+e)}}\nfunction dragWindow(g){const v=g.view()&&g.view().superview();if(!v)return;const id=String(v.bundleIdentifier()||''),st=Number(g.state()),key=id||String(v);if(st===1)dragFrames.set(key,v.frame());else if(st===2){const f=dragFrames.get(key),t=g.translationInView_(g.view());if(!f)return;const x=Math.max(0,Math.min(scene.screen().bounds()[2]-f[2],f[0]+t[0])),y=Math.max(20,Math.min(scene.screen().bounds()[3]-f[3],f[1]+t[1]));v.setFrame_([x,y,f[2],f[3]])}else if(st===3||st===4||st===5)dragFrames.delete(key)}\nfunction point(g){try{const p=g.locationInView_(null);return Array.isArray(p)?[p[0],p[1]]:[p.x,p.y]}catch(e){return [0,0]}}\nfunction recognizerBegin(g){if(!on()||!isUnlocked()||app.activeInterfaceOrientation()!==1||mode==='more')return false;const p=point(g),t=g.translationInView_(g.view()),dx=t[0],dy=t[1],sx=p[0]-dx,sy=p[1]-dy,z=radius(),cx=left()?Math.max(insetSide,cornerR):W-Math.max(insetSide,cornerR),cy=H-Math.max(insetBottom,cornerR);return Math.hypot(sx-cx,sy-cy)<z&&(left()?dx:-dx)>0&&dy<0}\nfunction panChanged(g){const st=Number(g.state());if(st===1){buildArc();selectAt(point(g));return}if(mode!=='arc')return;if(st===2){selectAt(point(g));return}if(st===3){selectAt(point(g));if(chosen<0){close();return}const e=entries[chosen];if(e.more){more();return}if(e.id)launch(e.id);else close();return}if(st===4||st===5)close()}\nfunction swap(){const a=views('MWWindowView').filter(x=>!x.isHidden()&&x.window());if(a.length!==2||!a[0].superview().isEqual_(a[1].superview()))return say('双窗实验：需要两个同层 MilkyWay 窗口');const f=a.map(x=>x.frame());animate(()=>{a[0].setFrame_(f[1]);a[1].setFrame_(f[0])});say('已交换两个窗口的位置；未实现 Flyme 的缩放/迷你态动画')}\nfunction tap(_,o,b){const fn=actions[Number(b.tag())-1];if(fn)fn()}\n// 相机键公开 API 只向承载 capture interaction 的 UI responder 发送 began / ended / cancelled，\n// 不含坐标。此版只被动观察已存在的 SpringBoard 按钮调用，不吞事件、不启动 App。\nlet cameraEvents=0, cameraHookSummary='';\nconst cameraCandidates=[\n ['SBCameraHardwareButton',['performActionsForButtonDown:','performActionsForButtonUp:','performActionsForButtonLongPress:']],\n ['SBCameraControlButton',['performActionsForButtonDown:','performActionsForButtonUp:','performActionsForButtonLongPress:']],\n ['SBCameraButton',['performActionsForButtonDown:','performActionsForButtonUp:','performActionsForButtonLongPress:']],\n ['SBActionHardwareButton',['performActionsForButtonDown:','performActionsForButtonUp:','performActionsForButtonLongPress:']]\n];\nfunction diagnosticCameraHook(){let installed=0,available=[];for(const [cn,sels] of cameraCandidates){const C=cls(cn);if(!C)continue;available.push(cn);for(const sel of sels){try{if(hook(cn,sel,(self,orig,event)=>{cameraEvents++;if(cameraEvents<=24)say('CAMERA_EVENT '+cn+'.'+sel+' phase/call '+cameraEvents);return orig(event)}))installed++}catch(e){say('诊断 hook 失败 '+cn+'.'+sel+' '+e)}}}cameraHookSummary='classes='+available.join(',')+' selectors='+installed;say('相机键被动诊断已装：'+cameraHookSummary+'；未挂接则说明不是这些类')}\n\nfunction init(){if(!on())return;try{if(!cameraInstalled){diagnosticCameraHook();cameraInstalled=true}if(!gateInstalled){installMilkyWayGate();gateInstalled=true}scene=app.windowSceneManager().activeDisplayWindowScene();if(!scene)return say('没有活动显示器场景');bounds();if(!target){target=newClass('WWW18FlymeTarget','NSObject',{'fwPan:':['v24@0:8@16',(_,o,g)=>{try{panChanged(g)}catch(e){close();say('手势异常 '+e)}}],'fwTap:':['v24@0:8@16',tap],'fwWindowPan:':['v24@0:8@16',(_,o,g)=>{try{dragWindow(g)}catch(e){say('窗口拖动：'+e)}}],'gestureRecognizerShouldBegin:':['B24@0:8@16',(_,o,g)=>recognizerBegin(g)===true]});const g=cls('UIPanGestureRecognizer').alloc().initWithTarget_action_(target,'fwPan:');g.setMaximumNumberOfTouches_(1);g.setDelegate_(target);g.setDelaysTouchesEnded_(false);g.setCancelsTouchesInView_(false);try{g.setValue_forKey_(65,'minimumPrimaryMovement')}catch(e){say('手势最小移动量键不可用，使用系统默认')}try{g.setValue_forKey_(70,'maximumSecondaryMovement')}catch(e){say('手势横向限制键不可用，使用系统默认')}cls('_UISystemGestureManager').sharedInstance().addGestureRecognizer_toDisplayWithIdentity_(g,screen.displayIdentity());pan=g;say('全局边缘输入注册调用完成（需实机确认 App 内竞争）')}pan.setEnabled_(true);if(pref('showGuide')&&isUnlocked()){frame('guide');label(base,[18,H*.42,W-36,36],'从底角向屏幕内上滑',18);label(base,[18,H*.42+40,W-36,32],'选中图标后松手 · 更多应用在弧末端',14);const token=seq;after(5,()=>{if(seq===token)close()})}}catch(e){close();say('初始化异常 '+e)}}\nfunction applyPrefs(){pins=clean();cat=null;close();if(!on()){if(pan)pan.setEnabled_(false);return}init()}\nonSwitch(v=>{ever=v;applyPrefs()});onPrefs(applyPrefs);every(.5,()=>{if(mode&&(!isUnlocked()||app.activeInterfaceOrientation()!==1))close()});init();\nsay('Flyme小窗1.1：主动诊断仅记录候选按钮调用，不拦截事件；角落入口保留')\n"
+}
