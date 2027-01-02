@@ -21,7 +21,7 @@
    "description": "安全诊断构建：完全移除右下角全局手势和应用启动，只被动记录候选硬件按钮事件。",
    "section": "多任务",
    "file": "packages/com.34306.cornerwheel-1.2.0.json",
-   "sha256": "f2766307282773aed8a60b38ee39b5c06a9fe29dfb5ee779d9f546618dff8d8d"
+   "sha256": "f812383cfed2f4315be6a6844d1f12ba7051a7f51fdca662053c61d78391ddd1"
   },
   {
    "id": "com.34306.fbpluslite",
